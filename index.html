@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -491,13 +490,6 @@ select{
 cursor:pointer;
 }
 
-#statusRSVP{
-color:#145b43;
-font-weight:bold;
-font-size:15px;
-line-height:1.5;
-}
-
 #tombolRSVP:disabled{
 opacity:.65;
 cursor:wait;
@@ -554,6 +546,7 @@ text-shadow:0 0 8px #f8dc91,0 0 18px #fff;
 15%{opacity:1}
 100%{transform:translateY(110vh) translateX(65px) rotate(260deg);opacity:0}
 }
+
 
 .flower{
 position:fixed;
@@ -1214,7 +1207,7 @@ function salinManual(teks) {
 
 /* FIREBASE CLOUD FIRESTORE */
 const firebaseConfig = {
-  apiKey: "AIzaSyAeTRT1DOuxbnA4NPjLKyj_PPRh9MWXZo",
+  apiKey: "AIzaSyAeTRT1lDOuxbnA4NPjLKyj_PPRh9MWXZo",
   authDomain: "undangan-yani-ilman-eb4d1.firebaseapp.com",
   projectId: "undangan-yani-ilman-eb4d1",
   storageBucket: "undangan-yani-ilman-eb4d1.firebasestorage.app",
@@ -1243,7 +1236,7 @@ function aturJumlahTamu() {
   }
 }
 
-  /* KIRIM RSVP KE FIREBASE */
+/* KIRIM RSVP KE FIREBASE */
 async function kirimRSVP(event) {
   event.preventDefault();
 
