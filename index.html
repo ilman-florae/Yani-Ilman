@@ -1062,6 +1062,10 @@ maxlength="1000"
 <button onclick="nextSlide()">LANJUT</button>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  
 <script>
 let currentSlide = 0;
 const slides = document.querySelectorAll(".slide");
@@ -1207,8 +1211,19 @@ function salinManual(teks) {
   area.remove();
 }
 
-/* RSVP OTOMATIS KE GOOGLE SHEETS */
-const RSVP_URL = "https://script.google.com/macros/s/AKfycbxbpMs5i4ZEY2zuFb_VTFNUjL9pB8EjqdSD4q63utdC90rR2ALYhjgl35P8rCJkSsxWgw/exec";
+* FIREBASE CLOUD FIRESTORE */
+const firebaseConfig = {
+  apiKey: "AIzaSyAeTRT1lDOuxbnA4NPjLKyj_PPRh9MWXZo",
+  authDomain: "undangan-yani-ilman-eb4d1.firebaseapp.com",
+  projectId: "undangan-yani-ilman-eb4d1",
+  storageBucket: "undangan-yani-ilman-eb4d1.firebasestorage.app",
+  messagingSenderId: "860221969326",
+  appId: "1:860221969326:web:d5fd935431c28fdc946e3f",
+  measurementId: "G-RZ58VFY7LW"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
 
 /* ATUR JUMLAH TAMU */
 function aturJumlahTamu() {
@@ -1227,7 +1242,7 @@ function aturJumlahTamu() {
   }
 }
 
-/* KIRIM DATA RSVP */
+/* KIRIM RSVP KE FIREBASE */
 async function kirimRSVP(event) {
   event.preventDefault();
 
@@ -1244,6 +1259,11 @@ async function kirimRSVP(event) {
     return;
   }
 
+  if (nama.length > 100 || pesan.length > 1000) {
+    status.textContent = "Nama atau ucapan melebihi batas karakter.";
+    return;
+  }
+
   if (
     kehadiran === "Hadir" &&
     (!Number.isInteger(jumlah) || jumlah < 1 || jumlah > 20)
@@ -1252,11 +1272,17 @@ async function kirimRSVP(event) {
     return;
   }
 
+  if (!["Hadir", "Tidak Hadir"].includes(kehadiran)) {
+    status.textContent = "Pilihan kehadiran tidak valid.";
+    return;
+  }
+
   const data = {
     nama: nama,
     kehadiran: kehadiran,
     jumlah: kehadiran === "Hadir" ? jumlah : 0,
-    pesan: pesan
+    pesan: pesan,
+    waktu: firebase.firestore.FieldValue.serverTimestamp()
   };
 
   tombol.disabled = true;
@@ -1264,24 +1290,18 @@ async function kirimRSVP(event) {
   status.textContent = "Sedang mengirim konfirmasi Anda...";
 
   try {
-    await fetch(RSVP_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8"
-      },
-      body: JSON.stringify(data)
-    });
+    await db.collection("ucapan").add(data);
 
     status.textContent =
-      "Permintaan RSVP telah dikirim. Terima kasih atas konfirmasinya!";
+      "Konfirmasi berhasil dikirim. Terima kasih atas konfirmasinya!";
 
     document.getElementById("formRSVP").reset();
     aturJumlahTamu();
 
   } catch (error) {
+    console.error("Gagal mengirim RSVP:", error);
     status.textContent =
-      "Pengiriman gagal. Periksa koneksi internet lalu coba kembali.";
+      "Pengiriman gagal. Periksa koneksi atau aturan Firestore, lalu coba kembali.";
   } finally {
     tombol.disabled = false;
     tombol.textContent = "KIRIM KONFIRMASI";
