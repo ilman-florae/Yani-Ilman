@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -463,7 +464,7 @@ letter-spacing:2px;
 overflow-wrap:anywhere;
 }
 
-input,textarea{
+input,textarea,select{
 width:100%;
 padding:13px;
 margin:8px 0;
@@ -476,7 +477,7 @@ color:#655443;
 outline:none;
 }
 
-input:focus,textarea:focus{
+input:focus,textarea:focus,select:focus{
 border-color:#176047;
 box-shadow:0 0 0 3px #17604720;
 }
@@ -484,6 +485,22 @@ box-shadow:0 0 0 3px #17604720;
 textarea{
 resize:vertical;
 min-height:100px;
+}
+
+select{
+cursor:pointer;
+}
+
+#statusRSVP{
+color:#145b43;
+font-weight:bold;
+font-size:15px;
+line-height:1.5;
+}
+
+#tombolRSVP:disabled{
+opacity:.65;
+cursor:wait;
 }
 
 .navigation{
@@ -615,31 +632,29 @@ box-shadow:none;
 
 .cover.active ~ .navigation{display:none}
 
-/* PENYESUAIAN HALAMAN KONTEN: AMAN DI DALAM BINGKAI DAN BISA DI-SCROLL */
+/* PENYESUAIAN HALAMAN KONTEN */
 .slide.content-slide{
-  justify-content:safe center;
-  padding-bottom:calc(112px + env(safe-area-inset-bottom));
-  overflow-y:auto;
-  overflow-x:hidden;
-  -webkit-overflow-scrolling:touch;
-  overscroll-behavior-y:contain;
-  scrollbar-gutter:stable;
+justify-content:safe center;
+padding-bottom:calc(112px + env(safe-area-inset-bottom));
+overflow-y:auto;
+overflow-x:hidden;
+-webkit-overflow-scrolling:touch;
+overscroll-behavior-y:contain;
+scrollbar-gutter:stable;
 }
 
 .slide.content-slide > *{
-  flex-shrink:0;
+flex-shrink:0;
 }
 
-/* Halaman acara/lokasi memiliki konten lebih rapat, tetapi tetap menyisakan
-   ruang agar navigasi bawah tidak menutupi bagian terakhir. */
 .slide.content-slide.event-slide{
-  padding-bottom:calc(112px + env(safe-area-inset-bottom));
+padding-bottom:calc(112px + env(safe-area-inset-bottom));
 }
 
 @media(max-width:480px){
-  .slide.content-slide{
-    padding-bottom:calc(112px + env(safe-area-inset-bottom));
-  }
+.slide.content-slide{
+padding-bottom:calc(112px + env(safe-area-inset-bottom));
+}
 }
 
 /* HALAMAN ACARA DAN LOKASI */
@@ -887,7 +902,7 @@ animation-delay:0ms!important;
 <p>Kp. Cijeler, RT/RW 020/007,
 Desa Depok, Kecamatan Darangdan,
 Purwakarta.</p>
-  <a class="btn"
+<a class="btn"
 href="https://maps.app.goo.gl/jeHPgfq8Sm64jj1F7"
 target="_blank" rel="noopener">
 BUKA GOOGLE MAPS
@@ -903,7 +918,7 @@ BUKA GOOGLE MAPS
 <p>Kp. Parung Dadap, RT/RW 002/001,
 Desa Hegarmanah, Kecamatan Babakancikao,
 Purwakarta.</p>
-<a class="btn"href="https://maps.app.goo.gl/yHgPYRFvP1ETN4u67?g_st=ac"
+<a class="btn" href="https://maps.app.goo.gl/yHgPYRFvP1ETN4u67?g_st=ac"
 target="_blank" rel="noopener">
 BUKA GOOGLE MAPS</a>
 </div>
@@ -926,8 +941,8 @@ BUKA GOOGLE MAPS</a>
 
 <p>Dengan memohon ridha Allah SWT, semoga acara kami berjalan dengan lancar.</p>
 </section>
-  
-  <!-- 6. HARAPAN DAN CINTA -->
+
+<!-- 6. HARAPAN DAN CINTA -->
 <section class="slide content-slide">
 <div class="small">HARAPAN DAN CINTA</div>
 <div class="ornament">❦</div>
@@ -940,8 +955,8 @@ BUKA GOOGLE MAPS</a>
 </div>
 <div class="ornament">✧</div>
 </section>
-  
-  <!-- 7. DOA PERNIKAHAN -->
+
+<!-- 7. DOA PERNIKAHAN -->
 <section class="slide content-slide">
 <div class="small">DOA UNTUK KEDUA MEMPELAI</div>
 <div class="ornament">❦</div>
@@ -976,18 +991,53 @@ BUKA GOOGLE MAPS</a>
 </div>
 </section>
 
-<!-- 9. UCAPAN -->
+<!-- 9. RSVP DAN UCAPAN -->
 <section class="slide content-slide">
-<div class="small">KIRIM DOA & UCAPAN</div>
+<div class="small">KONFIRMASI KEHADIRAN</div>
 <div class="ornament">❦</div>
-<h1>Ucapan untuk Mempelai</h1>
+<h1>Konfirmasi RSVP</h1>
 <div class="line"></div>
 
 <div class="card">
-<p>Berikan doa dan ucapan terbaik untuk Yani & Ilman.</p>
-<input id="namaPengirim" type="text" placeholder="Nama Anda">
-<textarea id="pesanTamu" rows="4" placeholder="Tulis ucapan dan doa Anda..."></textarea>
-<button onclick="kirimUcapan()">KIRIM UCAPAN VIA WHATSAPP</button>
+<p>Kami berharap kehadiran Anda untuk berbagi kebahagiaan bersama Yani & Ilman.</p>
+
+<form id="formRSVP" onsubmit="kirimRSVP(event)">
+<input
+id="namaPengirim"
+type="text"
+placeholder="Nama Anda"
+required
+maxlength="100"
+>
+
+<select id="kehadiran" required onchange="aturJumlahTamu()">
+<option value="">-- Pilih Konfirmasi Kehadiran --</option>
+<option value="Hadir">Insya Allah, saya hadir</option>
+<option value="Tidak Hadir">Maaf, saya tidak dapat hadir</option>
+</select>
+
+<div id="jumlahTamuBox">
+<input
+id="jumlahTamu"
+type="number"
+min="1"
+max="20"
+value="1"
+placeholder="Jumlah orang yang hadir"
+>
+</div>
+
+<textarea
+id="pesanTamu"
+rows="4"
+placeholder="Ucapan dan doa untuk kedua mempelai (opsional)"
+maxlength="1000"
+></textarea>
+
+<button type="submit" id="tombolRSVP">KIRIM KONFIRMASI</button>
+
+<p id="statusRSVP" role="status" aria-live="polite"></p>
+</form>
 </div>
 </section>
 
@@ -1008,7 +1058,7 @@ BUKA GOOGLE MAPS</a>
 <!-- NAVIGASI -->
 <div class="navigation">
 <button onclick="prevSlide()">KEMBALI</button>
-<span class="page-number" id="pageNumber">1 / 11</span>
+<span class="page-number" id="pageNumber">1 / 10</span>
 <button onclick="nextSlide()">LANJUT</button>
 </div>
 
@@ -1088,7 +1138,6 @@ function prevSlide() {
 /* MUSIK */
 function mulaiMusik() {
   const musik = document.getElementById("musik");
-
   musik.volume = 0.28;
 
   const playPromise = musik.play();
@@ -1113,7 +1162,7 @@ slides.forEach(function(slide, index) {
   slide.addEventListener("click", function(event) {
     if (sedangDiSampulPng || index === 0) return;
 
-    if (event.target.closest("button,a,input,textarea")) return;
+    if (event.target.closest("button,a,input,textarea,select")) return;
 
     nextSlide();
   });
@@ -1158,24 +1207,85 @@ function salinManual(teks) {
   area.remove();
 }
 
-/* KIRIM UCAPAN WHATSAPP */
-function kirimUcapan() {
+/* RSVP OTOMATIS KE GOOGLE SHEETS */
+const RSVP_URL = "https://script.google.com/macros/s/AKfycbxbpMs5i4ZEY2zuFb_VTFNUjL9pB8EjqdSD4q63utdC90rR2ALYhjgl35P8rCJkSsxWgw/exec";
+
+/* ATUR JUMLAH TAMU */
+function aturJumlahTamu() {
+  const kehadiran = document.getElementById("kehadiran").value;
+  const kotakJumlah = document.getElementById("jumlahTamuBox");
+  const jumlah = document.getElementById("jumlahTamu");
+
+  if (kehadiran === "Hadir") {
+    kotakJumlah.style.display = "block";
+    jumlah.required = true;
+    jumlah.value = 1;
+  } else {
+    kotakJumlah.style.display = "none";
+    jumlah.required = false;
+    jumlah.value = 0;
+  }
+}
+
+/* KIRIM DATA RSVP */
+async function kirimRSVP(event) {
+  event.preventDefault();
+
   const nama = document.getElementById("namaPengirim").value.trim();
+  const kehadiran = document.getElementById("kehadiran").value;
+  const jumlah = Number(document.getElementById("jumlahTamu").value);
   const pesan = document.getElementById("pesanTamu").value.trim();
 
-  if (!nama || !pesan) {
-    alert("Mohon isi nama dan ucapan terlebih dahulu.");
+  const tombol = document.getElementById("tombolRSVP");
+  const status = document.getElementById("statusRSVP");
+
+  if (!nama || !kehadiran) {
+    status.textContent = "Mohon isi nama dan konfirmasi kehadiran.";
     return;
   }
 
-  const teks =
-    "Assalamualaikum, saya " + nama +
-    ". Ucapan dan doa untuk Ilman & Yani: " + pesan;
+  if (
+    kehadiran === "Hadir" &&
+    (!Number.isInteger(jumlah) || jumlah < 1 || jumlah > 20)
+  ) {
+    status.textContent = "Jumlah tamu harus antara 1 sampai 20 orang.";
+    return;
+  }
 
-  window.open(
-    "https://wa.me/?text=" + encodeURIComponent(teks),
-    "_blank"
-  );
+  const data = {
+    nama: nama,
+    kehadiran: kehadiran,
+    jumlah: kehadiran === "Hadir" ? jumlah : 0,
+    pesan: pesan
+  };
+
+  tombol.disabled = true;
+  tombol.textContent = "MENGIRIM...";
+  status.textContent = "Sedang mengirim konfirmasi Anda...";
+
+  try {
+    await fetch(RSVP_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(data)
+    });
+
+    status.textContent =
+      "Permintaan RSVP telah dikirim. Terima kasih atas konfirmasinya!";
+
+    document.getElementById("formRSVP").reset();
+    aturJumlahTamu();
+
+  } catch (error) {
+    status.textContent =
+      "Pengiriman gagal. Periksa koneksi internet lalu coba kembali.";
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = "KIRIM KONFIRMASI";
+  }
 }
 
 /* COUNTDOWN MENUJU AKAD DAN RESEPSI */
@@ -1244,6 +1354,9 @@ function createFlower() {
 
 setInterval(createStar, 1100);
 setInterval(createFlower, 1500);
+
+/* KONDISI AWAL FORM RSVP */
+aturJumlahTamu();
 
 </script>
 
